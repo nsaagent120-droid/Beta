@@ -5,36 +5,68 @@
 
 CONTENU
 -------
-SalomonREV-12.2-HommageNSA.zip.part000 ... .part004
-  = l'application complète SALOMON REV (459 Mo), découpée en 5 parties
-    car Google Drive (via Arena) limite chaque fichier à 100 Mo.
+SalomonREV-12.2-HommageNSA-v2.zip.part000 ... .part004
+  = l'application complète SALOMON REV (≈475 Mo) avec la boîte à
+    outils malware, découpée en 5 parties (limite 100 Mo/fichier).
 
 RÉASSEMBLAGE
 ------------
 Linux / macOS :
-    cat SalomonREV-12.2-HommageNSA.zip.part* > SalomonREV-12.2-HommageNSA.zip
-    unzip SalomonREV-12.2-HommageNSA.zip
+    cat SalomonREV-12.2-HommageNSA-v2.zip.part* > SalomonREV.zip
+    unzip SalomonREV.zip
 
 Windows (PowerShell) :
-    cmd /c copy /b SalomonREV-12.2-HommageNSA.zip.part000+SalomonREV-12.2-HommageNSA.zip.part001+SalomonREV-12.2-HommageNSA.zip.part002+SalomonREV-12.2-HommageNSA.zip.part003+SalomonREV-12.2-HommageNSA.zip.part004 SalomonREV-12.2-HommageNSA.zip
+    cmd /c copy /b SalomonREV-12.2-HommageNSA-v2.zip.part000+SalomonREV-12.2-HommageNSA-v2.zip.part001+SalomonREV-12.2-HommageNSA-v2.zip.part002+SalomonREV-12.2-HommageNSA-v2.zip.part003+SalomonREV-12.2-HommageNSA-v2.zip.part004 SalomonREV.zip
     puis dézipper normalement.
 
 INSTALLATION (Linux x86_64)
 ---------------------------
-1. unzip SalomonREV-12.2-HommageNSA.zip
+1. unzip SalomonREV.zip
 2. chmod +x "ghidra_12.2_Hommage NSA/support/"* "ghidra_12.2_Hommage NSA/ghidraRun" \
-            "ghidra_12.2_Hommage NSA/GPL/DemanglerGnu/os/linux_x86_64/"*
+            "ghidra_12.2_Hommage NSA/Ghidra/Extensions/Jython/"os/linux_x86_64/* 2>/dev/null
 3. export LANG=C.UTF-8 LC_ALL=C.UTF-8   (requis)
 4. ./ghidraRun                          (interface graphique, thème sombre par défaut)
-   support/analyzeHeadless /tmp/projet P -import binaire   (automatisation)
 
-BOÎTE À OUTILS SALOMONREV
--------------------------
-Ghidra/Features/Base/ghidra_scripts/salomonrev/
-  - SalomonTriage.py       : triage malveillant (entropie, API suspectes, chaînes)
-  - SalomonVulnScan.py     : motifs de vulnérabilités CWE (120/190/78/89/416/787/327...)
-  - SalomonHtmlReport.py   : rapports HTML automatisés (headless)
-  - SalomonDeobfuscate.py  : aide à la déobfuscation (XOR 1 octet)
+BOÎTE À OUTILS SALOMONREV (nouveau)
+-----------------------------------
+Dossier SalomonREV-Toolkit/ :
+  - salomon_batch.sh      : PIPELINE — 1 commande = triage complet + rapport HTML
+  - salomon_yara.py       : scanner YARA (yara-python OU moteur intégré) + extraction IOCs
+  - salomon_ai.py         : assistant IA local (Ollama/OpenAI-compatible + repli heuristique)
+  - salomon_z3.py         : solveur z3 (clé XOR, prédicats opaques, contraintes)
+  - salomon_report.py     : rapports HTML consolidés
+  - salomon_pyghidra_run.py : analyse PROFONDE via PyGhidra (import+analyse+scripts)
+  - rules/salomonrev-rules.yar : pack de 12 règles (UPX, rançongiciels, injection,
+    anti-debug, Cobalt Strike, keylogger, exfil C2, shellcode, ELF, PowerShell, EICAR)
+
+Scripts Ghidra (Window → Script Manager → salomonrev/) :
+  SalomonTriage.py, SalomonVulnScan.py (CWE), SalomonHtmlReport.py,
+  SalomonDeobfuscate.py, SalomonYara.py, SalomonAI.py
+
+USAGE RAPIDE
+------------
+    # triage d'un dossier complet :
+    ./SalomonREV-Toolkit/salomon_batch.sh ./echantillons ./rapport
+
+    # YARA + IOCs d'un fichier :
+    python3 SalomonREV-Toolkit/salomon_yara.py mon_echantillon
+
+    # analyse profonde Ghidra d'un binaire (nécessite pyghidra) :
+    python3 SalomonREV-Toolkit/salomon_pyghidra_run.py mon_binaire
+
+    # assistant IA (optionnel, avec Ollama local) :
+    export SALOMON_AI_URL=http://127.0.0.1:11434/v1/chat/completions
+    python3 SalomonREV-Toolkit/salomon_ai.py code_decompile.c --rename
+
+PYGHIDRA (Python 3 pour les scripts Ghidra)
+-------------------------------------------
+    pip install --no-index -f "ghidra_12.2_Hommage NSA/Ghidra/Features/PyGhidra/pypkg/dist" pyghidra
+    (ou : pip install pyghidra — nécessite Python 3.9+, JDK 21+)
+
+JYTHON (Python 2.7 dans l'interface Ghidra)
+-------------------------------------------
+    Ghidra → File → Install Extensions → cocher "Jython" (paquet déjà inclus
+    dans Extensions/Ghidra/) → redémarrer.
 
 LICENCE
 -------
