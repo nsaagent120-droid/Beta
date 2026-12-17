@@ -1,0 +1,6 @@
+ghidra-src/
+ghidra-src-disabled/
+ghidra.bin/
+deps/
+tools/
+*.log
