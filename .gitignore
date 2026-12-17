@@ -4,3 +4,10 @@ ghidra.bin/
 deps/
 tools/
 *.log
+SalomonREV-delivery/
+salomonrev-dist/
+ghidra-src/
+deps/
+tools/
+ghidra.bin/
+*.log
