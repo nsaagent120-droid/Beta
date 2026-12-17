@@ -1,0 +1,42 @@
+===============================================================
+ SALOMON REV 12.2 — "Hommage NSA"
+ Salomon REV — en hommage à la NSA et à l'équipe Ghidra
+===============================================================
+
+CONTENU
+-------
+SalomonREV-12.2-HommageNSA.zip.part000 ... .part004
+  = l'application complète SALOMON REV (459 Mo), découpée en 5 parties
+    car Google Drive (via Arena) limite chaque fichier à 100 Mo.
+
+RÉASSEMBLAGE
+------------
+Linux / macOS :
+    cat SalomonREV-12.2-HommageNSA.zip.part* > SalomonREV-12.2-HommageNSA.zip
+    unzip SalomonREV-12.2-HommageNSA.zip
+
+Windows (PowerShell) :
+    cmd /c copy /b SalomonREV-12.2-HommageNSA.zip.part000+SalomonREV-12.2-HommageNSA.zip.part001+SalomonREV-12.2-HommageNSA.zip.part002+SalomonREV-12.2-HommageNSA.zip.part003+SalomonREV-12.2-HommageNSA.zip.part004 SalomonREV-12.2-HommageNSA.zip
+    puis dézipper normalement.
+
+INSTALLATION (Linux x86_64)
+---------------------------
+1. unzip SalomonREV-12.2-HommageNSA.zip
+2. chmod +x "ghidra_12.2_Hommage NSA/support/"* "ghidra_12.2_Hommage NSA/ghidraRun" \
+            "ghidra_12.2_Hommage NSA/GPL/DemanglerGnu/os/linux_x86_64/"*
+3. export LANG=C.UTF-8 LC_ALL=C.UTF-8   (requis)
+4. ./ghidraRun                          (interface graphique, thème sombre par défaut)
+   support/analyzeHeadless /tmp/projet P -import binaire   (automatisation)
+
+BOÎTE À OUTILS SALOMONREV
+-------------------------
+Ghidra/Features/Base/ghidra_scripts/salomonrev/
+  - SalomonTriage.py       : triage malveillant (entropie, API suspectes, chaînes)
+  - SalomonVulnScan.py     : motifs de vulnérabilités CWE (120/190/78/89/416/787/327...)
+  - SalomonHtmlReport.py   : rapports HTML automatisés (headless)
+  - SalomonDeobfuscate.py  : aide à la déobfuscation (XOR 1 octet)
+
+LICENCE
+-------
+Apache License 2.0 — Basé sur Ghidra® (National Security Agency).
+Hommage de fan, non affilié à la NSA. Voir LICENSE.txt / NOTICE.txt.
