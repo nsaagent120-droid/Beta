@@ -32,16 +32,39 @@
 
 ## Contenu de la release
 
-- `SalomonREV-12.2.1-source.zip` : archive complète des sources du tag.
-- `SHA256SUMS` : empreinte SHA-256 de l'archive source.
+| Asset | Taille | SHA-256 |
+|---|---:|---|
+| `SalomonREV-12.2.1-source.zip` | 79 351 octets | `2f05e5871f87594a7c9123fba1074bda8230da89c93151d589c88b90010d8f45` |
+| `SalomonREV-12.2-HommageNSA-v2.zip` | 466 363 962 octets | `3914c07b7ca2599162852e18cdb096d15e7126e58cb7564f2cd3f661a6207c32` |
+| `SHA256SUMS` | — | vérifie les deux archives ci-dessus |
 
-**Aucun binaire compilé n'est attaché à cette release.** L'archive binaire
-historique (`SalomonREV-12.2-HommageNSA-v2.zip.part000` à `part004`) reste
-hébergée sur Google Drive et ne dispose pas d'empreinte SHA-256 publiée à ce
-jour. Voir [`docs/BINARY-DOWNLOAD.md`](docs/BINARY-DOWNLOAD.md). Pour une
-publication vérifiable, il faudra reconstruire le binaire, l'attacher à une
-release GitHub (ou publier une URL avec `SHA256SUMS`) et indiquer les
-modifications apportées à Ghidra.
+Le fichier `SHA256SUMS` est mis à jour par le workflow `binary-release` à
+partir des empreintes calculées sur l'archive source et sur le binaire.
+
+### Binaire compilé ajouté et vérifié
+
+L'archive binaire historique (`SalomonREV-12.2-HommageNSA-v2.zip`, 466 Mo)
+a été téléchargée depuis les 5 parties Google Drive, réassemblée, puis
+publiée comme asset de cette release. Elle contient la distribution Ghidra
+12.2 personnalisée, `LICENSE`, `licenses/`, PyGhidra/Jython et le
+`SalomonREV-Toolkit` historique.
+
+Contrôles réalisés le 21 décembre 2026 :
+
+- SHA-256 des 5 parties et de l'archive réassemblée vérifiés ;
+- `unzip -t` : aucune erreur sur 4 338 entrées ;
+- extraction : 736 Mio, permissions d'exécution présentes ;
+- `support/analyzeHeadless` avec OpenJDK 25 : import et analyse de
+  `test-samples/suspicious_demo.elf` réussis ;
+- pipeline PyGhidra hors-ligne : Triage (entropie/chaînes), VulnScan
+  (CWE-120 et CWE-78), YARA (7 règles), IA heuristique (3 fonctions) et
+  rapport HTML générés ;
+- pipeline `salomon_batch.sh` historique : JSON YARA/IOC et rapport HTML
+  consolidé générés.
+
+Prérequis et installation détaillée : [`docs/BINARY-DOWNLOAD.md`](docs/BINARY-DOWNLOAD.md).
+Le `SalomonREV-Toolkit` embarqué dans l'archive correspond à l'état
+historique du 17 décembre 2026 ; les corrections de ce dépôt sont sur `main`.
 
 ## Validation
 

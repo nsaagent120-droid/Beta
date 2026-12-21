@@ -1,0 +1,97 @@
+name: binary-release
+
+# Publie l'archive binaire historique vérifiée comme asset d'une release.
+# Déclenchement manuel (workflow_dispatch) ou via le tag temporaire
+# `binary-publish-12.2.1` (préfixe distinct des tags `SalomonREV-*` pour ne
+# pas déclencher le workflow release des sources).
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tag de release cible'
+        required: true
+        default: 'SalomonREV-12.2.1'
+        type: string
+  push:
+    tags:
+      - 'binary-publish-*'
+
+permissions:
+  contents: write
+
+env:
+  BINARY_NAME: SalomonREV-12.2-HommageNSA-v2.zip
+  BINARY_SHA256: 3914c07b7ca2599162852e18cdb096d15e7126e58cb7564f2cd3f661a6207c32
+
+jobs:
+  publish-binary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        run: |
+          set -euo pipefail
+          if [ -n "${{ github.event.inputs.release_tag || '' }}" ]; then
+            TAG="${{ github.event.inputs.release_tag }}"
+          else
+            TAG="${GITHUB_REF_NAME#binary-publish-}"
+            TAG="SalomonREV-${TAG}"
+          fi
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "Release cible : $TAG"
+
+      - name: Download and verify historical binary parts
+        run: |
+          set -euo pipefail
+          mkdir -p parts dist
+          ids=(
+            "1OAaoUAlRqPQI6NuVWR9zlppyeok-3YLa"
+            "1dAW-UWdbkb5PJS1lAxesOJZOxz8YotA0"
+            "1kvYUMPMArxMb8TwIkq3QyeLDGi0yubci"
+            "1jr0SbA2M_mmLknQgh1c_DTId6KUOo-Dj"
+            "1LyP8mZ__a-eduJ1Fie8Hzw_hdAfF9xy5"
+          )
+          hashes=(
+            "14b004176d8dd9c80328a76ffe6a9c14401f075cfb50bd01a91229db285d7f38"
+            "f1980ea861eb48c962dcde444701f9b319b6ee76e65d3a60df143791a7b913ce"
+            "8df1c51cb3a7be325bfccf44a3c30febd755d6bebbc329f6d98d5e8129ec3798"
+            "04a2b65eb3adee41f1aabdbfbb7383b4fc7c05af738e42421fc01679bcf74961"
+            "42246bb9b21d8619a0c405285c3f238b884dc790506585dee0b6bc305d86adc5"
+          )
+          for i in 0 1 2 3 4; do
+            part=$(printf "parts/SalomonREV-12.2-HommageNSA-v2.zip.part%03d" "$i")
+            echo "Téléchargement $(basename "$part") ..."
+            curl -fL --retry 5 --retry-delay 3 --retry-all-errors --max-time 900 \
+              -o "$part" \
+              "https://drive.usercontent.google.com/download?id=${ids[$i]}&export=download&confirm=t"
+            echo "${hashes[$i]}  $part" | sha256sum -c -
+          done
+          cat parts/SalomonREV-12.2-HommageNSA-v2.zip.part* > "dist/${BINARY_NAME}"
+          echo "${BINARY_SHA256}  dist/${BINARY_NAME}" | sha256sum -c -
+          unzip -tq "dist/${BINARY_NAME}" | tail -3
+          ls -lh "dist/${BINARY_NAME}"
+
+      - name: Update release checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download "$RELEASE_TAG" --pattern SHA256SUMS --dir dist
+          (
+            cd dist
+            grep -v "  ${BINARY_NAME}$" SHA256SUMS > SHA256SUMS.next || true
+            sha256sum "${BINARY_NAME}" >> SHA256SUMS.next
+            sort -k2 SHA256SUMS.next > SHA256SUMS
+            rm -f SHA256SUMS.next
+            cat SHA256SUMS
+          )
+
+      - name: Publish binary asset to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload "$RELEASE_TAG" "dist/${BINARY_NAME}" dist/SHA256SUMS --clobber
+          gh release edit "$RELEASE_TAG" --notes-file RELEASE-NOTES.md
+          gh release view "$RELEASE_TAG" --json tagName,name,assets

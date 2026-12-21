@@ -13,14 +13,23 @@ d'extension pour Ghidra 12.2.
 
 ## État de la release
 
-- **Dernière release de code** :
+- **Dernière release** :
   [SalomonREV-12.2.1](https://github.com/nsaagent120-droid/Beta/releases/tag/SalomonREV-12.2.1)
-  — archive source `.zip` et fichier `SHA256SUMS` générés par GitHub Actions.
-- **Binaire compilé** : il n'est **pas** versionné dans ce dépôt. L'archive
-  historique est hébergée sur Google Drive, sans empreinte SHA-256 publiée à
-  ce jour ; voir [`docs/BINARY-DOWNLOAD.md`](docs/BINARY-DOWNLOAD.md).
+  — archive source `.zip`, **binaire compilé**
+  `SalomonREV-12.2-HommageNSA-v2.zip` (466 363 962 octets) et fichier
+  `SHA256SUMS` vérifié.
+- **Binaire compilé** : il n'est pas versionné dans Git mais attaché à la
+  release GitHub. SHA-256 :
+
+  ```text
+  3914c07b7ca2599162852e18cdb096d15e7126e58cb7564f2cd3f661a6207c32  SalomonREV-12.2-HommageNSA-v2.zip
+  ```
+
+  Voir [`docs/BINARY-DOWNLOAD.md`](docs/BINARY-DOWNLOAD.md) pour
+  l'installation, les prérequis (JDK 25) et les contrôles effectués.
 - Une ancienne release (`SalomonREV-12.2-HommageNSA`) reste visible dans
-  l'historique GitHub. Elle ne contient pas les sources complètes ni d'assets.
+  l'historique GitHub ; ses liens Google Drive sont conservés dans
+  `docs/BINARY-DOWNLOAD.md`.
 
 ## Contenu du dépôt
 
@@ -36,7 +45,7 @@ d'extension pour Ghidra 12.2.
 │   ├── ghidra_scripts/           # 6 scripts Ghidra (Triage, CWE, HTML, etc.)
 │   └── rules/                    # 12 règles YARA commentées
 ├── test-samples/                 # Échantillon synthétique bénin + source C
-├── docs/                         # Téléchargement externe et logo optimisé
+├── docs/                         # Téléchargement binaire et logo optimisé
 ├── scripts/experimental/         # Reconstruction expérimentale (non fiable)
 ├── tests/                        # Tests automatisés pytest
 ├── .github/workflows/            # CI qualité et publication de release
@@ -87,6 +96,10 @@ python3 -m pytest -q
 Le workflow `quality` exécute ces vérifications sur chaque push et pull
 request. Le workflow `release`, déclenché par un tag `SalomonREV-*`, rejoue
 les contrôles puis publie l'archive source et `SHA256SUMS` dans la release.
+Le workflow `binary-release` (déclenchement manuel ou tag
+`binary-publish-*`) re-télécharge, vérifie par SHA-256 et publie l'archive
+binaire historique dans la release, puis met à jour `SHA256SUMS` et les
+notes de release.
 
 ## Limites et précautions
 
@@ -98,9 +111,12 @@ les contrôles puis publie l'archive source et `SHA256SUMS` dans la release.
 - **Assistant IA** : par défaut il interroge `http://127.0.0.1:11434`. Si
   `SALOMON_AI_URL` pointe ailleurs, des extraits de code décompilé sont
   envoyés à cette adresse ; n'y placez jamais de secrets.
-- **Binaire externe non vérifié** : aucune empreinte SHA-256 n'est publiée
-  pour l'archive Google Drive historique. Ne l'exécutez pas sans l'avoir
-  contrôlée dans un environnement isolé.
+- **Binaire compilé vérifié** : l'archive jointe à la release a été
+  réassemblée depuis les 5 parties Google Drive, contrôlée (`unzip -t`,
+  SHA-256) et testée avec OpenJDK 25 : import/analyse headless de
+  `test-samples/suspicious_demo.elf`, scripts Triage/VulnScan/YARA/IA/HTML via
+  PyGhidra et pipeline batch. Vérifiez toujours son empreinte avant usage ;
+  voir `docs/BINARY-DOWNLOAD.md`.
 - **Script de reconstruction expérimental** :
   `scripts/experimental/rebuild-salomonrev.sh` télécharge des sources et
   dépendances tierces, sans vérification cryptographique systématique, et

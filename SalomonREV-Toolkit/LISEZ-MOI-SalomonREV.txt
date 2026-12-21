@@ -6,14 +6,17 @@
 
 ARCHIVE BINAIRE
 --------------
-Le binaire compilé de Ghidra personnalisé n'est PAS fourni dans ce
-dépôt. L'archive historique (SalomonREV-12.2-HommageNSA-v2.zip.part000
-à .part004) est hébergée sur Google Drive, sans empreinte SHA-256
-publiée à ce jour. Voir docs/BINARY-DOWNLOAD.md à la racine du dépôt.
+L'archive binaire historique (SalomonREV-12.2-HommageNSA-v2.zip,
+466 363 962 octets) est publiée comme asset de la release GitHub
+SalomonREV-12.2.1, avec son empreinte SHA-256 :
+  3914c07b7ca2599162852e18cdb096d15e7126e58cb7564f2cd3f661a6207c32
+Voir docs/BINARY-DOWNLOAD.md à la racine du dépôt pour l'installation,
+les prérequis (Linux x86_64, JDK 25) et les contrôles effectués.
 
-Ne téléchargez et n'exécutez cette archive qu'après l'avoir vérifiée
-dans un environnement isolé. Les liens et les instructions de
-réassemblage historiques y sont conservés à titre de trace.
+Cette archive embarque le SalomonREV-Toolkit dans son état historique du
+17 décembre 2026. Les liens Google Drive d'origine restent une solution
+de secours documentée. Vérifiez toujours le SHA-256 avant utilisation et
+n'exécutez l'archive que dans un environnement de confiance.
 
 CONTENU DU DÉPÔT
 ----------------
