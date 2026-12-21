@@ -1,0 +1,59 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'SalomonREV-*'
+
+permissions:
+  contents: write
+
+jobs:
+  github-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verify sources
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install pytest yara-python z3-solver
+          python -m compileall -q SalomonREV-Toolkit tests
+          find SalomonREV-Toolkit scripts -name '*.sh' -print0 | xargs -0 -n1 bash -n
+          python -m pytest -q
+
+      - name: Build source archive and checksums
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          PKG="SalomonREV-${TAG#SalomonREV-}-source"
+          mkdir -p "dist/${PKG}"
+          git archive --format=tar "$TAG" | tar -x -C "dist/${PKG}"
+          (
+            cd dist
+            zip -qr "${PKG}.zip" "${PKG}"
+            rm -rf "${PKG}"
+            sha256sum "${PKG}.zip" > SHA256SUMS
+          )
+          ls -lh dist
+          cat dist/SHA256SUMS
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          TITLE="SALOMON REV ${TAG#SalomonREV-}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping creation."
+            exit 0
+          fi
+          gh release create "$TAG" dist/* --title "$TITLE" --notes-file RELEASE-NOTES.md --verify-tag

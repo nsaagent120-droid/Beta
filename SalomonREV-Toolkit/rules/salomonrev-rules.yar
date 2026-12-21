@@ -1,4 +1,5 @@
 /*
+ * SPDX-License-Identifier: Apache-2.0
  * SALOMON REV — Pack de règles YARA (techniques & familles génériques)
  * "Salomon REV — en hommage à la NSA et à l'équipe Ghidra"
  * Sous-ensemble compatible moteur intégré (texte/hex + conditions simples)

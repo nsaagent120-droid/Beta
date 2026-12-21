@@ -1,17 +1,32 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # ============================================================
-# SALOMON REV - Full Ghidra 12.2 build bootstrap (automated)
-# Rebuilds the ENTIRE toolchain from scratch (proven steps).
+# SALOMON REV — Reconstruction expérimentale de la chaîne Ghidra 12.2
+# ATTENTION : script expérimental, non reproductible et non vérifié
+# cryptographiquement. Il télécharge des dépendances depuis plusieurs
+# sources tierces (Ghidra, npm, dépôts GitHub communautaires) et nécessite
+# le réseau, `gh` authentifié, git, Python 3 et un JDK 25 déjà installé.
+# À réserver à un environnement isolé ; vérifiez chaque source avant usage.
 # Phases: sources -> javac 25 bootstrap -> gradle 9.5 -> deps -> build
 # ============================================================
 set -u
-B=/home/user/Beta
+B="${SALOMONREV_BUILD_DIR:-$PWD/build}"
+export SALOMONREV_BUILD_DIR="$B"
 GH=$B/ghidra-src
 DEP=$B/deps
 TLS=$B/tools
 J=$TLS/jdk-25/bin/java
-mkdir -p $DEP $TLS
-export JAVA_HOME=$TLS/jdk-25
+mkdir -p "$DEP" "$TLS"
+export JAVA_HOME="$TLS/jdk-25"
+
+for cmd in git curl gh python3; do
+  command -v "$cmd" >/dev/null 2>&1 || { echo "Outil requis manquant : $cmd" >&2; exit 1; }
+done
+if [ ! -x "$J" ]; then
+  echo "JDK 25 introuvable : $J" >&2
+  echo "Placez un JDK 25 dans $TLS/jdk-25 puis relancez." >&2
+  exit 1
+fi
 
 echo "===== PHASE 1: ghidra sources ====="
 if [ ! -f $GH/build.gradle ]; then
@@ -24,16 +39,18 @@ p='ghidra-src/Ghidra/Features/Base/src/main/java/com/sun/tools/javac/parser/Java
 import os
 # JavacParser lives inside jdk25u not ghidra; skip if absent
 EOF
-cat >> build.gradle <<'EOF'
+if ! grep -q 'SalomonREV build bootstrap' build.gradle 2>/dev/null; then
+cat >> build.gradle <<EOF
 
 // ---- SalomonREV build bootstrap: forked javac 25 shim ----
 allprojects {
 	tasks.withType(JavaCompile).configureEach {
 		options.fork = true
-		options.forkOptions.executable = '/home/user/Beta/tools/jdk-25/bin/javac'
+		options.forkOptions.executable = '$TLS/jdk-25/bin/javac'
 	}
 }
 EOF
+fi
 mkdir -p $B/ghidra-src-disabled
 [ -d Ghidra/Extensions/Lisa ] && mv Ghidra/Extensions/Lisa $B/ghidra-src-disabled/ || true
 [ -d Ghidra/Extensions/MachineLearning ] && mv Ghidra/Extensions/MachineLearning $B/ghidra-src-disabled/ || true
@@ -126,7 +143,10 @@ print('jars built')
 cat > $TLS/jdk-25/bin/javac <<'SHIM'
 #!/usr/bin/env python3
 import sys, os, tempfile
-EXTRA = "/home/user/Beta/deps/jar-out/jdk.compiler.jar:/home/user/Beta/deps/jar-out/jdk.internal.opt.jar:/home/user/Beta/deps/out-javacompiler:/home/user/Beta/deps/out-doclet:/home/user/Beta/deps/out-jshell:/home/user/Beta/deps/out-jdi"
+BASE = os.environ["SALOMONREV_BUILD_DIR"]
+EXTRA = (BASE + "/deps/jar-out/jdk.compiler.jar:" + BASE + "/deps/jar-out/jdk.internal.opt.jar:"
+         + BASE + "/deps/out-javacompiler:" + BASE + "/deps/out-doclet:"
+         + BASE + "/deps/out-jshell:" + BASE + "/deps/out-jdi")
 EXPORTS = ["--add-exports=java.base/sun.reflect.annotation=ALL-UNNAMED","--add-exports=java.base/sun.invoke.util=ALL-UNNAMED","--add-exports=java.base/jdk.internal.javac=ALL-UNNAMED","--add-exports=java.base/jdk.internal.jmod=ALL-UNNAMED","--add-exports=java.base/jdk.internal.loader=ALL-UNNAMED"]
 def fix(args, is_file=False):
     out=[]; i=0
@@ -145,7 +165,7 @@ if not any(a in ('-cp','-classpath') for a in args): args = ['-cp', EXTRA] + arg
 fd, tmp = tempfile.mkstemp(suffix='.args', text=True)
 with os.fdopen(fd,'w') as f:
     for a in args: f.write(a+'\n')
-os.execv('/home/user/Beta/tools/jdk-25/bin/java', ['java']+EXPORTS+['-cp', EXTRA, 'com.sun.tools.javac.Main', '@'+tmp])
+os.execv(BASE + "/tools/jdk-25/bin/java", ['java']+EXPORTS+['-cp', EXTRA, 'com.sun.tools.javac.Main', '@'+tmp])
 SHIM
 chmod +x $TLS/jdk-25/bin/javac && cp $TLS/jdk-25/bin/javac $TLS/jdk-25-bin/javac
 printf '#!/bin/bash\necho "javadoc stub" >&2\nexit 0\n' > $TLS/jdk-25/bin/javadoc && chmod +x $TLS/jdk-25/bin/javadoc
@@ -195,8 +215,9 @@ if [ ! -f dependencies/downloads/z3-4.13.0-x64-glibc-2.31.zip ]; then
   pip download z3-solver==4.13.0.0 -d $DEP/z3pkg --only-binary :all: --platform manylinux2014_x86_64 --python-version 311 --no-deps -q
   python3 - <<'EOF'
 import zipfile, os
-whl = [f for f in os.listdir('/home/user/Beta/deps/z3pkg') if f.endswith('.whl')][0]
-with zipfile.ZipFile('/home/user/Beta/deps/z3pkg/'+whl) as z:
+base = os.environ["SALOMONREV_BUILD_DIR"]
+whl = [f for f in os.listdir(base + '/deps/z3pkg') if f.endswith('.whl')][0]
+with zipfile.ZipFile(base + '/deps/z3pkg/' + whl) as z:
     open('/tmp/libz3.so','wb').write(z.read('z3/lib/libz3.so'))
 def mkzip(name, member, src):
     with zipfile.ZipFile('dependencies/downloads/'+name,'w',zipfile.ZIP_DEFLATED) as z:
@@ -221,11 +242,11 @@ if [ ! -d dependencies/GhidraServer/yajsw-stable-13.18 ]; then
   cp -r ghidra_12.2_PUBLIC/Ghidra/Features/GhidraServer/data/yajsw-stable-13.18 $GH/dependencies/GhidraServer/
   cd $GH
 fi
-mkdir -p /home/user/Beta/ghidra.bin/Ghidra/Features/GhidraServer
+mkdir -p "$B/ghidra.bin/Ghidra/Features/GhidraServer"
 python3 -c "
 import zipfile, os
 os.chdir('dependencies/GhidraServer')
-with zipfile.ZipFile('/home/user/Beta/ghidra.bin/Ghidra/Features/GhidraServer/yajsw-stable-13.18.zip','w',zipfile.ZIP_DEFLATED) as z:
+with zipfile.ZipFile('$B/ghidra.bin/Ghidra/Features/GhidraServer/yajsw-stable-13.18.zip','w',zipfile.ZIP_DEFLATED) as z:
     for root,_,fs in os.walk('yajsw-stable-13.18'):
         for f in fs:
             p=os.path.join(root,f); z.write(p,p)
@@ -285,7 +306,7 @@ if [ ! -f dependencies/flatRepo/commonmark-0.23.0.jar ]; then
   for ext in ext-heading-anchor ext-footnotes ext-gfm-tables; do
     rm -rf /tmp/cm-$ext && mkdir -p /tmp/cm-$ext
     find /tmp/commonmark-java-commonmark-parent-0.23.0/commonmark-$ext/src/main/java -name "*.java" ! -name "module-info.java" > /tmp/srcs.txt
-    $J -cp /home/user/Beta/deps/jar-out/jdk.compiler.jar:/home/user/Beta/deps/jar-out/jdk.internal.opt.jar com.sun.tools.javac.Main -nowarn -cp dependencies/flatRepo/commonmark-0.23.0.jar -d /tmp/cm-$ext @/tmp/srcs.txt
+    $J -cp "$B/deps/jar-out/jdk.compiler.jar:$B/deps/jar-out/jdk.internal.opt.jar" com.sun.tools.javac.Main -nowarn -cp dependencies/flatRepo/commonmark-0.23.0.jar -d /tmp/cm-$ext @/tmp/srcs.txt
     python3 -c "
 import zipfile, os
 with zipfile.ZipFile('dependencies/flatRepo/commonmark-$ext-0.23.0.jar','w',zipfile.ZIP_DEFLATED) as z:

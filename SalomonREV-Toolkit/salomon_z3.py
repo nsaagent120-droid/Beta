@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: Apache-2.0
 # SALOMON REV — Solveur z3 pour la déobfuscation
 # "Salomon REV — en hommage à la NSA et à l'équipe Ghidra"
 # 1) clé XOR multi-octets retrouvée par contraintes (plaintext connu)

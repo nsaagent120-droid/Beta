@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: Apache-2.0
 # SALOMON REV — Agrégateur de rapports HTML (pipeline malware)
 # "Salomon REV — en hommage à la NSA et à l'équipe Ghidra"
 import argparse, glob, html, json, os, sys, datetime

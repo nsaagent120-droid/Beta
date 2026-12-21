@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: Apache-2.0
 # SALOMON REV — Driver headless PyGhidra (CPython 3)
 # "Salomon REV — en hommage à la NSA et à l'équipe Ghidra"
 # Exécute les scripts SalomonREV sur des échantillons VIA PyGhidra
@@ -12,9 +13,10 @@ def find_dist():
     env = os.environ.get("SALOMONREV_HOME")
     if env: return env
     here = os.path.dirname(os.path.abspath(__file__))
+    parent = os.path.dirname(here)
     for c in (os.path.join(here, "ghidra_12.2_Hommage NSA"),
-              os.path.join(os.path.dirname(here), "salomonrev-dist", "ghidra_12.2_Hommage NSA"),
-              "/home/user/Beta/salomonrev-dist/ghidra_12.2_Hommage NSA"):
+              os.path.join(parent, "salomonrev-dist", "ghidra_12.2_Hommage NSA"),
+              os.path.join(parent, "dist", "ghidra_12.2_Hommage NSA")):
         if os.path.isdir(c): return c
     return None
 

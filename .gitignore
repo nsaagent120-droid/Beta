@@ -1,13 +1,19 @@
+# Caches Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Sorties de build / reconstruction
 ghidra-src/
 ghidra-src-disabled/
 ghidra.bin/
 deps/
 tools/
-*.log
-SalomonREV-delivery/
+build/
+dist/
 salomonrev-dist/
-ghidra-src/
-deps/
-tools/
-ghidra.bin/
+SalomonREV-delivery/
 *.log

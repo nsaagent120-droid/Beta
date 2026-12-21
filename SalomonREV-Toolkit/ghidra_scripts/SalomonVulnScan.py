@@ -6,6 +6,7 @@ except NameError:
     def printjson(o):
         print(_json_for_fallback.dumps(o, ensure_ascii=False))
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: Apache-2.0
 ## ###
 #  IP: GHIDRA
 #

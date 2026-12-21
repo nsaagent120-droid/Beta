@@ -1,55 +1,56 @@
 ===============================================================
- SALOMON REV 12.2 — "Hommage NSA"
- Salomon REV — en hommage à la NSA et à l'équipe Ghidra
+ SALOMON REV 12.2.1 — Boîte à outils de rétro-ingénierie
+ Projet communautaire indépendant, non affilié à la NSA
+ ni au projet Ghidra.
 ===============================================================
 
-CONTENU
--------
-SalomonREV-12.2-HommageNSA-v2.zip.part000 ... .part004
-  = l'application complète SALOMON REV (≈475 Mo) avec la boîte à
-    outils malware, découpée en 5 parties (limite 100 Mo/fichier).
+ARCHIVE BINAIRE
+--------------
+Le binaire compilé de Ghidra personnalisé n'est PAS fourni dans ce
+dépôt. L'archive historique (SalomonREV-12.2-HommageNSA-v2.zip.part000
+à .part004) est hébergée sur Google Drive, sans empreinte SHA-256
+publiée à ce jour. Voir docs/BINARY-DOWNLOAD.md à la racine du dépôt.
 
-RÉASSEMBLAGE
-------------
-Linux / macOS :
-    cat SalomonREV-12.2-HommageNSA-v2.zip.part* > SalomonREV.zip
-    unzip SalomonREV.zip
+Ne téléchargez et n'exécutez cette archive qu'après l'avoir vérifiée
+dans un environnement isolé. Les liens et les instructions de
+réassemblage historiques y sont conservés à titre de trace.
 
-Windows (PowerShell) :
-    cmd /c copy /b SalomonREV-12.2-HommageNSA-v2.zip.part000+SalomonREV-12.2-HommageNSA-v2.zip.part001+SalomonREV-12.2-HommageNSA-v2.zip.part002+SalomonREV-12.2-HommageNSA-v2.zip.part003+SalomonREV-12.2-HommageNSA-v2.zip.part004 SalomonREV.zip
-    puis dézipper normalement.
+CONTENU DU DÉPÔT
+----------------
+  SalomonREV-Toolkit/           : toolkit Python/Bash + scripts Ghidra
+  SalomonREV-Toolkit/ghidra_scripts/ : 6 scripts Ghidra (Triage, CWE,
+                                  HTML, Déobfuscation, YARA, IA)
+  SalomonREV-Toolkit/rules/     : 12 règles YARA
+  test-samples/                 : échantillon synthétique de test
+  docs/assets/                  : logo optimisé (256x256 PNG)
+  docs/BINARY-DOWNLOAD.md       : archive binaire externe historique
+  scripts/experimental/         : reconstruction expérimentale
+  tests/                        : tests automatisés pytest
+  LICENSE, NOTICE, THIRD_PARTY_NOTICES.md : licence et attributions
 
-INSTALLATION (Linux x86_64)
----------------------------
-1. unzip SalomonREV.zip
-2. chmod +x "ghidra_12.2_Hommage NSA/support/"* "ghidra_12.2_Hommage NSA/ghidraRun" \
-            "ghidra_12.2_Hommage NSA/Ghidra/Extensions/Jython/"os/linux_x86_64/* 2>/dev/null
-3. export LANG=C.UTF-8 LC_ALL=C.UTF-8   (requis)
-4. ./ghidraRun                          (interface graphique, thème sombre par défaut)
+BOÎTE À OUTILS SALOMONREV
+-------------------------
+  - salomon_batch.sh        : pipeline YARA/IOC (+ PyGhidra si dispo)
+                              et rapport HTML consolidé
+  - salomon_yara.py         : scanner YARA (yara-python ou moteur
+                              intégré limité) + extraction d'IOCs
+  - salomon_ai.py           : assistant IA local (Ollama/OpenAI-compatible
+                              + repli heuristique hors-ligne)
+  - salomon_z3.py           : démonstrations z3 (clé XOR, prédicats
+                              opaques, contraintes)
+  - salomon_report.py       : rapports HTML consolidés
+  - salomon_pyghidra_run.py : analyse profonde via PyGhidra
 
-BOÎTE À OUTILS SALOMONREV (nouveau)
------------------------------------
-Dossier SalomonREV-Toolkit/ :
-  - salomon_batch.sh      : PIPELINE — 1 commande = triage complet + rapport HTML
-  - salomon_yara.py       : scanner YARA (yara-python OU moteur intégré) + extraction IOCs
-  - salomon_ai.py         : assistant IA local (Ollama/OpenAI-compatible + repli heuristique)
-  - salomon_z3.py         : solveur z3 (clé XOR, prédicats opaques, contraintes)
-  - salomon_report.py     : rapports HTML consolidés
-  - salomon_pyghidra_run.py : analyse PROFONDE via PyGhidra (import+analyse+scripts)
-  - rules/salomonrev-rules.yar : pack de 12 règles (UPX, rançongiciels, injection,
-    anti-debug, Cobalt Strike, keylogger, exfil C2, shellcode, ELF, PowerShell, EICAR)
-
-Scripts Ghidra (Window → Script Manager → salomonrev/) :
-  SalomonTriage.py, SalomonVulnScan.py (CWE), SalomonHtmlReport.py,
-  SalomonDeobfuscate.py, SalomonYara.py, SalomonAI.py
-
-USAGE RAPIDE
-------------
+USAGE RAPIDE (depuis la racine du dépôt)
+----------------------------------------
     # triage d'un dossier complet :
     ./SalomonREV-Toolkit/salomon_batch.sh ./echantillons ./rapport
 
     # YARA + IOCs d'un fichier :
     python3 SalomonREV-Toolkit/salomon_yara.py mon_echantillon
+
+    # démonstration z3 :
+    python3 SalomonREV-Toolkit/salomon_z3.py --demo
 
     # analyse profonde Ghidra d'un binaire (nécessite pyghidra) :
     python3 SalomonREV-Toolkit/salomon_pyghidra_run.py mon_binaire
@@ -58,17 +59,45 @@ USAGE RAPIDE
     export SALOMON_AI_URL=http://127.0.0.1:11434/v1/chat/completions
     python3 SalomonREV-Toolkit/salomon_ai.py code_decompile.c --rename
 
+SCRIPT GHIDRA
+-------------
+Les scripts sont dans SalomonREV-Toolkit/ghidra_scripts/ :
+  SalomonTriage.py, SalomonVulnScan.py (CWE), SalomonHtmlReport.py,
+  SalomonDeobfuscate.py, SalomonYara.py, SalomonAI.py
+Les installer dans la distribution Ghidra (par exemple sous
+Ghidra/Features/Base/ghidra_scripts/salomonrev/) ou les lancer via
+PyGhidra/analyzeHeadless selon la méthode habituelle.
+
 PYGHIDRA (Python 3 pour les scripts Ghidra)
 -------------------------------------------
-    pip install --no-index -f "ghidra_12.2_Hommage NSA/Ghidra/Features/PyGhidra/pypkg/dist" pyghidra
+    pip install --no-index -f "<Ghidra>/Ghidra/Features/PyGhidra/pypkg/dist" pyghidra
     (ou : pip install pyghidra — nécessite Python 3.9+, JDK 21+)
 
 JYTHON (Python 2.7 dans l'interface Ghidra)
 -------------------------------------------
-    Ghidra → File → Install Extensions → cocher "Jython" (paquet déjà inclus
-    dans Extensions/Ghidra/) → redémarrer.
+    Ghidra → File → Install Extensions → cocher "Jython" (paquet déjà
+    inclus dans Extensions/Ghidra/) → redémarrer.
+
+RECONSTRUCTION
+--------------
+scripts/experimental/rebuild-salomonrev.sh est un script expérimental
+non reproductible (téléchargements tiers sans vérification
+cryptographique systématique, nécessite git/curl/gh/Python 3/JDK 25).
+Voir scripts/experimental/README.md. À réserver à un environnement isolé.
+
+LIMITES ET PRÉCAUTIONS
+----------------------
+- Outils heuristiques : faux positifs et faux négatifs possibles ; pas
+  un antivirus ni un verdict automatique.
+- L'échantillon test-samples/suspicious_demo.elf est synthétique et
+  contient uniquement des chaînes de test.
+- N'analysez que des fichiers/systèmes pour lesquels vous avez une
+  autorisation explicite.
 
 LICENCE
 -------
-Apache License 2.0 — Basé sur Ghidra® (National Security Agency).
-Hommage de fan, non affilié à la NSA. Voir LICENSE.txt / NOTICE.txt.
+Apache License 2.0 — voir LICENSE à la racine du dépôt.
+Attribution et non-affiliation : voir NOTICE.
+Composants tiers : voir THIRD_PARTY_NOTICES.md.
+Basé sur Ghidra® (National Security Agency) — Ghidra est une marque
+du gouvernement des États-Unis. Projet de fan, non affilié à la NSA.

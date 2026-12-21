@@ -1,0 +1,15 @@
+SALOMON REV
+Copyright (c) 2026 nsaagent120-droid
+
+This product includes original SalomonREV-Toolkit code, Ghidra extension
+scripts, and build documentation for a customized Ghidra build.
+
+Ghidra is developed by the National Security Agency (NSA) and is licensed
+under the Apache License, Version 2.0:
+https://github.com/NationalSecurityAgency/ghidra
+
+Salomon REV is an independent community project. It is not affiliated with,
+sponsored by, or endorsed by the NSA, the Ghidra project, or any government
+agency. The name "Ghidra" is used only to identify the upstream software.
+Modifications and additions made by Salomon REV are distributed under the
+Apache License, Version 2.0, as described in the repository and release notes.

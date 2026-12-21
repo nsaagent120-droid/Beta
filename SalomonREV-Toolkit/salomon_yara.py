@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: Apache-2.0
 # SALOMON REV — Scanner YARA + extraction d'IOCs (standalone)
 # "Salomon REV — en hommage à la NSA et à l'équipe Ghidra"
 # Utilise yara-python si présent, sinon moteur intégré (sous-ensemble texte/hex).

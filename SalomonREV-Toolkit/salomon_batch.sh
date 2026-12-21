@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # =============================================================
 #  SALOMON REV — Pipeline malware automatisée
 #  Salomon REV — en hommage à la NSA et à l'équipe Ghidra
@@ -13,8 +14,9 @@ export LANG="${LANG:-C.UTF-8}" LC_ALL="${LC_ALL:-C.UTF-8}"
 
 DIST="${SALOMONREV_HOME:-}"
 if [ -z "$DIST" ]; then
-  for c in "$HERE/ghidra_12.2_Hommage NSA" "$HERE/../salomonrev-dist/ghidra_12.2_Hommage NSA" \
-           "/home/user/Beta/salomonrev-dist/ghidra_12.2_Hommage NSA"; do
+  for c in "$HERE/ghidra_12.2_Hommage NSA" \
+           "$HERE/../salomonrev-dist/ghidra_12.2_Hommage NSA" \
+           "$HERE/../dist/ghidra_12.2_Hommage NSA"; do
     [ -d "$c" ] && DIST="$c" && break
   done
 fi
@@ -53,9 +55,14 @@ for f in "$SAMPLES"/*; do
   fi
 done
 
-# 3) rapport consolidé
-python3 "$HERE/salomon_report.py" \
-  "$OUT"/*.yara.json "$OUT/reports"/*.json \
-  --out "$OUT/SALOMONREV-rapport-consolide.html" \
-  --title "SALOMON REV — Rapport de triage ($N échantillons)"
+# 3) rapport consolidé (ne pas passer de motif littéral si vide)
+shopt -s nullglob
+inputs=("$OUT"/*.yara.json "$OUT/reports"/*.json)
+if [ ${#inputs[@]} -gt 0 ]; then
+  python3 "$HERE/salomon_report.py" "${inputs[@]}" \
+    --out "$OUT/SALOMONREV-rapport-consolide.html" \
+    --title "SALOMON REV — Rapport de triage ($N échantillons)"
+else
+  echo "Aucun résultat JSON à consolider." >&2
+fi
 echo "== terminé : $OUT/SALOMONREV-rapport-consolide.html =="

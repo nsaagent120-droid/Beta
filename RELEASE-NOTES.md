@@ -1,72 +1,65 @@
-# SALOMON REV 12.2 — « Hommage NSA »
+# SALOMON REV 12.2.1
 
-> **Salomon REV — en hommage à la NSA et à l'équipe Ghidra**
+> **Projet communautaire indépendant, non affilié à la NSA ni au projet
+> Ghidra.** Cette version est une régularisation du dépôt `Beta` : le code
+> source complet est désormais sur `main`, la licence et la documentation
+> sont cohérentes, et des tests/CI encadrent les évolutions.
 
-SALOMON REV est une édition communautaire de **Ghidra®**, le framework de rétro-ingénierie
-de la National Security Agency, enrichie d'une **boîte à outils malware & recherche de
-vulnérabilités**. Projet de fan, **non affilié à la NSA**.
+## Changements
 
-## 📦 Contenu de la release
+- **Code source sur `main`** : `main` pointe sur le contenu complet du
+  toolkit et des scripts Ghidra (auparavant dispersé sur une branche
+  `arena/...`), avec un historique linéaire conservé.
+- **Licence unifiée** : `LICENSE` remplacé par Apache License 2.0, ajout de
+  `NOTICE` (attribution NSA/Ghidra, non-affiliation) et de
+  `THIRD_PARTY_NOTICES.md`. En-têtes `SPDX-License-Identifier: Apache-2.0`
+  ajoutés aux sources.
+- **Dépôt allégé et réorganisé** : logo optimisé en PNG 256×256 (14 Ko)
+  dans `docs/assets/` ; script de reconstruction déplacé vers
+  `scripts/experimental/` et documenté comme expérimental.
+- **Documentation** : README réécrit (contenu, démarrage rapide, limites,
+  sécurité), page `docs/BINARY-DOWNLOAD.md` pour l'archive externe et
+  `scripts/experimental/README.md` pour les limites du rebuild.
+- **Chemins configurés** : suppression des chemins absolus codés en dur ;
+  `SALOMONREV_BUILD_DIR`, `SALOMONREV_HOME`, `SALOMON_RULES` et
+  `SALOMON_REPORT_DIR` permettent de configurer les emplacements.
+- **Robustesse du pipeline** : `salomon_batch.sh` gère correctement un
+  dossier d'échantillons vide (`nullglob`) et ne passe plus de motif
+  littéral vide à l'agrégateur HTML.
+- **Tests et CI** : ajout de `tests/test_toolkit.py` (structure, licence,
+  compilation, syntaxe Bash, YARA, z3, IA de repli, pipeline HTML) et des
+  workflows GitHub Actions `quality` et `release`.
 
-Le **code source complet** (boîte à outils, scripts, script de reconstruction
-`rebuild-salomonrev.sh`) est dans ce dépôt. Le **binaire compilé** (466 Mo)
-est hébergé sur Google Drive (limite GitHub : pièces jointes > réseau filtré) :
+## Contenu de la release
 
-| Fichier | Lien Google Drive |
-|---|---|
-| `SalomonREV-12.2-HommageNSA-v2.zip.part000` | [télécharger](https://drive.google.com/file/d/1OAaoUAlRqPQI6NuVWR9zlppyeok-3YLa/view) |
-| `SalomonREV-12.2-HommageNSA-v2.zip.part001` | [télécharger](https://drive.google.com/file/d/1dAW-UWdbkb5PJS1lAxesOJZOxz8YotA0/view) |
-| `SalomonREV-12.2-HommageNSA-v2.zip.part002` | [télécharger](https://drive.google.com/file/d/1kvYUMPMArxMb8TwIkq3QyeLDGi0yubci/view) |
-| `SalomonREV-12.2-HommageNSA-v2.zip.part003` | [télécharger](https://drive.google.com/file/d/1jr0SbA2M_mmLknQgh1c_DTId6KUOo-Dj/view) |
-| `SalomonREV-12.2-HommageNSA-v2.zip.part004` | [télécharger](https://drive.google.com/file/d/1LyP8mZ__a-eduJ1Fie8Hzw_hdAfF9xy5/view) |
-| `LISEZ-MOI-SalomonREV-v2.txt` | [guide](https://drive.google.com/file/d/1XVwPAZQwEL7FoMp6RWov1eFi5fpvWp0m/view) |
+- `SalomonREV-12.2.1-source.zip` : archive complète des sources du tag.
+- `SHA256SUMS` : empreinte SHA-256 de l'archive source.
 
-Réassemblage : `cat SalomonREV-12.2-HommageNSA-v2.zip.part* > SalomonREV.zip`
+**Aucun binaire compilé n'est attaché à cette release.** L'archive binaire
+historique (`SalomonREV-12.2-HommageNSA-v2.zip.part000` à `part004`) reste
+hébergée sur Google Drive et ne dispose pas d'empreinte SHA-256 publiée à ce
+jour. Voir [`docs/BINARY-DOWNLOAD.md`](docs/BINARY-DOWNLOAD.md). Pour une
+publication vérifiable, il faudra reconstruire le binaire, l'attacher à une
+release GitHub (ou publier une URL avec `SHA256SUMS`) et indiquer les
+modifications apportées à Ghidra.
 
-## 🚀 Installation rapide (Linux x86_64)
+## Validation
 
-```bash
-unzip SalomonREV-12.2-HommageNSA-v2.zip
-chmod +x "ghidra_12.2_Hommage NSA/support/"* "ghidra_12.2_Hommage NSA/ghidraRun"
-export LANG=C.UTF-8 LC_ALL=C.UTF-8
-./ghidra_12.2_Hommage\ NSA/ghidraRun        # interface graphique (thème sombre)
-```
+Contrôles exécutés localement et dans la CI :
 
-Prérequis : **JDK 21+** (Java non fourni).
+- compilation de toutes les sources Python (`compileall`) ;
+- vérification syntaxique des scripts Bash (`bash -n`) ;
+- compilation des 12 règles YARA et détection de 7 règles sur
+  `test-samples/suspicious_demo.elf` ;
+- exécution de `salomon_z3.py --demo` ;
+- repli heuristique de l'assistant IA sans serveur LLM ;
+- pipeline `salomon_batch.sh` avec génération des JSON et du rapport HTML,
+  y compris sur dossier vide.
 
-## 🛠️ Boîte à outils SalomonREV (nouveau)
+## Notes de mise à jour
 
-```bash
-# triage malware complet : YARA + IOCs + analyse Ghidra + rapport HTML
-./SalomonREV-Toolkit/salomon_batch.sh ./echantillons ./rapport
-
-# scanner YARA + extraction d'IOCs (moteur intégré si pas yara-python)
-python3 SalomonREV-Toolkit/salomon_yara.py mon_echantillon
-
-# analyse profonde via PyGhidra (pip install pyghidra requis)
-python3 SalomonREV-Toolkit/salomon_pyghidra_run.py mon_binaire
-
-# assistant IA local (Ollama) avec repli heuristique
-python3 SalomonREV-Toolkit/salomon_ai.py code_decompile.c --rename
-
-# solveur z3 : clés XOR, prédicats opaques
-python3 SalomonREV-Toolkit/salomon_z3.py --demo
-```
-
-- **12 règles YARA** : UPX, rançongiciels, injection, anti-debug, Cobalt Strike,
-  keylogger, exfil C2, shellcode, ELF suspect, PowerShell encodé, EICAR…
-- **Scan CWE** : CWE-120/190/78/89/416/787/327/259…
-- **6 scripts Ghidra** : Triage, VulnScan, HtmlReport, Deobfuscate, Yara, AI
-- **IA** : résumé/renommage via LLM local (rien ne sort de la machine) + repli heuristique
-
-## 🧪 Validation
-
-Testé de bout en bout : import + analyse + désassemblage + décompilation +
-scripts sur ELF réel (7 règles YARA avec offsets, findings CWE exacts,
-rapports HTML). Voir `test-samples/` pour reproduire.
-
-## ⚖️ Licence & attribution
-
-- **Apache License 2.0** (voir `LICENSE.txt` / `NOTICE.txt`).
-- **Basé sur Ghidra®** (National Security Agency). Ghidra est une marque du
-  gouvernement des États-Unis. **Hommage de fan, sans affiliation officielle.**
+- Remplacer les références éventuelles à `LICENSE.txt` / `NOTICE.txt` par
+  `LICENSE` et `NOTICE` à la racine.
+- Le script de reconstruction se trouve désormais dans
+  `scripts/experimental/rebuild-salomonrev.sh` et reste expérimental.
+- Le logo est dans `docs/assets/salomonrev-logo.png`.

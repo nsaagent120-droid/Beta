@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: Apache-2.0
 # SALOMON REV — Assistant IA local (LLM type Ollama / OpenAI-compatible)
 # "Salomon REV — en hommage à la NSA et à l'équipe Ghidra"
 # Résume et renomme le code décompilé. Repli heuristique hors-ligne si aucun LLM.
